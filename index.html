@@ -174,6 +174,7 @@
   .start-go{background:linear-gradient(135deg,#F0D67C,#D4AF37);color:#050505;border:1px solid #D4AF37;border-radius:999px;padding:0 22px;font-weight:800;font-size:15px;box-shadow:0 10px 24px rgba(212,175,55,.25)}
   .start-alt{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 18px;font-weight:700;font-size:14px}
   .start-status{margin-top:12px;font-size:14px;font-weight:700;color:#F0D67C;min-height:20px}
+  .save-status{margin-top:4px;font-size:12.5px;font-weight:600;color:#B8AC8E;min-height:16px}
   .start-card.started{border-color:var(--line)}
   .start-card.started .start-picker{display:none}
   .start-change{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-weight:700;font-size:13.5px;color:var(--ink);display:none}
@@ -304,6 +305,7 @@
       </div>
     </div>
     <p class="start-status" id="startStatus">Not started yet — pick your day above when you're ready.</p>
+    <p class="save-status" id="saveStatus">💾 Checking storage…</p>
     <button class="start-change" id="changeStartBtn">Change my start day</button>
   </section>
 
@@ -401,7 +403,7 @@
 <div class="modal-backdrop" id="deleteBackdrop" role="dialog" aria-modal="true" aria-label="Delete habit">
   <div class="modal">
     <h3>Delete this habit?</h3>
-    <p id="deleteText">This removes it from your list for this session.</p>
+    <p id="deleteText">This removes it from your list.</p>
     <div class="modal-actions">
       <button class="btn-cancel" id="cancelDelete">Keep it</button>
       <button class="btn-danger" id="confirmDeleteBtn">Yes, delete</button>
@@ -661,6 +663,7 @@ function renderTodos(){
       renderTodos();
     });
   });
+  persistIfChanged();
 }
 
 function bindCardButtons(){
@@ -707,7 +710,7 @@ function bindCardButtons(){
       var id = +btn.getAttribute('data-del');
       var h = habits.find(function(x){ return x.id === id; });
       pendingDeleteId = id;
-      $('deleteText').textContent = '\u201C' + h.name + '\u201D will be removed from your list for this session.';
+      $('deleteText').textContent = '\u201C' + h.name + '\u201D will be removed from your list.';
       $('deleteBackdrop').classList.add('open');
     });
   });
@@ -878,7 +881,109 @@ function startJourney(d){
   });
 })();
 
+/* ---- GitHub storage: your data lives in data.json in your GitHub repo ----
+   On load:  GET  /api/data  — the Vercel function reads data.json from GitHub.
+   On change: POST /api/data — the function writes data.json back to GitHub.
+   So habits you add, habits you delete, your Day 1 and every tick are
+   stored in GitHub and survive closing the browser, on any device.
+   If the backend is not reachable yet (not deployed, or token missing),
+   the tracker falls back to this browser's localStorage so nothing is
+   lost on this device — the status line under the start card always
+   says where your data is being saved right now. */
+var storageReady = false;
+var lastSavedJSON = '';
+var saveTimer = null;
+var LS_KEY = 'habitTrackerGHv2';
+
+function setSaveStatus(msg){ var el = $('saveStatus'); if(el) el.textContent = msg; }
+function serializeState(){
+  var doneIds = [];
+  extraTodos.forEach(function(t){ if(t.done) doneIds.push(t.id); });
+  return {
+    version: 2,
+    startDate: (started && START) ? toISODate(START) : null,
+    habits: habits,
+    nextId: nextId,
+    extras: { day: todayDay, done: doneIds },
+    updatedAt: new Date().toISOString()
+  };
+}
+function stateJSON(){ var s = serializeState(); delete s.updatedAt; return JSON.stringify(s); }
+function applyState(s){
+  if(!s || typeof s !== 'object') return false;
+  if(Array.isArray(s.habits) && s.habits.length){
+    habits = s.habits.map(function(h){
+      return { id: h.id, name: h.name, short: h.short || String(h.name || '').slice(0, 2), color: h.color || 0, desc: h.desc || '', target: h.target || 'Daily', checks: h.checks || {} };
+    });
+  }
+  var maxId = 0; habits.forEach(function(h){ if(h.id > maxId) maxId = h.id; });
+  nextId = (typeof s.nextId === 'number' && s.nextId > maxId) ? s.nextId : maxId + 1;
+  if(typeof s.startDate === 'string' && s.startDate){
+    var p = s.startDate.split('-');
+    START = new Date(+p[0], +p[1] - 1, +p[2]); START.setHours(0, 0, 0, 0);
+    started = true;
+    refreshTodayDay();
+    viewWeek = todayDay >= 1 ? weekOfDay(todayDay) : 1;
+  }
+  if(s.extras && s.extras.day === todayDay && Array.isArray(s.extras.done)){
+    extraTodos.forEach(function(t){ t.done = s.extras.done.indexOf(t.id) >= 0; });
+  }
+  return true;
+}
+function persistIfChanged(){
+  if(!storageReady) return;
+  if(stateJSON() === lastSavedJSON) return;
+  if(saveTimer) clearTimeout(saveTimer);
+  setSaveStatus('💾 Saving…');
+  saveTimer = setTimeout(saveNow, 500);
+}
+function saveNow(){
+  var payload = serializeState();
+  var json = JSON.stringify(payload);
+  var sentJSON = stateJSON();
+  try { localStorage.setItem(LS_KEY, json); } catch(e){}
+  fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json })
+    .then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(j){ return { ok: r.ok, j: j }; });
+    })
+    .then(function(res){
+      if(res.ok){
+        lastSavedJSON = sentJSON;
+        setSaveStatus('☁️ Saved to GitHub ✓ — safe to close the browser, everything is stored');
+      } else {
+        setSaveStatus('💾 Saved in this browser only — GitHub backend said: ' + ((res.j && res.j.error) || 'unknown error'));
+      }
+      persistIfChanged();
+    })
+    .catch(function(){
+      setSaveStatus('💾 Saved in this browser only — GitHub backend not reachable yet');
+    });
+}
+function loadStored(){
+  fetch('/api/data', { method: 'GET' })
+    .then(function(r){ if(!r.ok) throw new Error('backend ' + r.status); return r.json(); })
+    .then(function(s){
+      if(s && Array.isArray(s.habits)){
+        applyState(s);
+        lastSavedJSON = stateJSON();
+        storageReady = true;
+        render(); renderFocusDots();
+        setSaveStatus('☁️ Loaded from GitHub ✓ — every change saves back to GitHub automatically');
+      } else { throw new Error('empty state'); }
+    })
+    .catch(function(){
+      var raw = null;
+      try { raw = localStorage.getItem(LS_KEY); } catch(e){}
+      if(raw){ try { applyState(JSON.parse(raw)); } catch(e){} }
+      lastSavedJSON = stateJSON();
+      storageReady = true;
+      render(); renderFocusDots();
+      setSaveStatus('💾 Browser-only mode — GitHub backend not connected yet, so changes save in this browser only');
+    });
+}
+
 render();
+loadStored();
 </script>
 </body>
 </html>

@@ -93,8 +93,8 @@
   .day small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
   .day b{display:block;font-size:16px;margin-top:2px}
   .day em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:1px}
-  .day .dots{display:flex;justify-content:center;gap:3px;margin-top:7px;flex-wrap:wrap}
-  .day .dots i{width:6px;height:6px;border-radius:50%;background:#4A3F22;display:block}
+  .day .dots{display:flex;justify-content:center;gap:2px;margin-top:7px;flex-wrap:wrap}
+  .day .dots i{width:5px;height:5px;border-radius:50%;background:#4A3F22;display:block}
   .day .dots i.on{background:var(--green)}
   .day.today{border-color:#D4AF37;box-shadow:0 0 0 1px rgba(212,175,55,.35), 0 12px 28px rgba(0,0,0,.55)}
   .day.today small{color:#F0D67C}
@@ -174,7 +174,6 @@
   .start-go{background:linear-gradient(135deg,#F0D67C,#D4AF37);color:#050505;border:1px solid #D4AF37;border-radius:999px;padding:0 22px;font-weight:800;font-size:15px;box-shadow:0 10px 24px rgba(212,175,55,.25)}
   .start-alt{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 18px;font-weight:700;font-size:14px}
   .start-status{margin-top:12px;font-size:14px;font-weight:700;color:#F0D67C;min-height:20px}
-  .save-status{margin-top:4px;font-size:12.5px;font-weight:600;color:#B8AC8E;min-height:16px}
   .start-card.started{border-color:var(--line)}
   .start-card.started .start-picker{display:none}
   .start-change{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-weight:700;font-size:13.5px;color:var(--ink);display:none}
@@ -208,6 +207,8 @@
   .todo-time{font-size:12px;font-weight:800;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:6px 9px;border-radius:999px;white-space:nowrap}
   .todo-item.done .todo-time{background:#050505;color:#F0D67C;border-color:rgba(212,175,55,.45)}
   .todo-group{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:8px 8px 0}
+  .todo-summary{font-size:13.5px;color:var(--muted);line-height:1.55;background:var(--card2);border:1px dashed rgba(212,175,55,.45);border-radius:14px;padding:12px 14px;margin:0 4px}
+  .todo-summary strong{color:#F0D67C}
   .todo-foot{margin:0;padding:0 20px 18px;font-size:13.5px;font-weight:700;color:#F0D67C;min-height:20px}
   @media(max-width:560px){.todo-item{grid-template-columns:42px 1fr}.todo-time{grid-column:2;justify-self:start}}
   /* Focus overlay */
@@ -266,8 +267,8 @@
       <h1>Small days,<br><em>compounding</em> daily.</h1>
       <p id="heroText">No preset Day 1 here. Nothing is counted until you start: pick your start day below, tap Start, and that day becomes your Day 1 — every day after it counts up from there. No fixed end either: go as deep as you want, Day 91, Day 120, Day 200…</p>
       <div class="hero-meta">
-        <span class="chip"><strong id="heroDone">0 of 5</strong> &nbsp;<span id="heroDoneLabel">done today</span></span>
-        <span class="chip"><strong id="heroLeft">5</strong> &nbsp;left</span>
+        <span class="chip"><strong id="heroDone">0 of 21</strong> &nbsp;<span id="heroDoneLabel">done today</span></span>
+        <span class="chip"><strong id="heroLeft">21</strong> &nbsp;left</span>
         <span class="chip"><strong id="heroDay">Not started</strong> &nbsp;· no end date</span>
         <span class="chip">🎯 &nbsp;MNC IT / Software role</span>
       </div>
@@ -305,7 +306,6 @@
       </div>
     </div>
     <p class="start-status" id="startStatus">Not started yet — pick your day above when you're ready.</p>
-    <p class="save-status" id="saveStatus">💾 Checking storage…</p>
     <button class="start-change" id="changeStartBtn">Change my start day</button>
   </section>
 
@@ -324,11 +324,11 @@
     <div class="todo-head">
       <div>
         <h2 id="todoTitle">Today's To-Do</h2>
-        <p>Everything for today in one place — every task earns XP. Tap each task as you finish it: the 5 habits and the day's study items all tick off here, and finishing all 8 completes your day.</p>
+        <p>Every task earns XP. Your habits are listed once, in Your Habits below — tick them there and they count here automatically. These study items tick off here, and finishing everything completes your day.</p>
       </div>
       <div class="todo-head-badges">
-        <span class="todo-xp" id="todoXp">⭐ 0 / 130 XP today</span>
-        <span class="todo-count" id="todoCount">0 of 8 done</span>
+        <span class="todo-xp" id="todoXp">⭐ 0 / 450 XP today</span>
+        <span class="todo-count" id="todoCount">0 of 24 done</span>
       </div>
     </div>
     <div class="todo-progress"><i id="todoBar" style="width:0%"></i></div>
@@ -365,13 +365,13 @@
 
   <section class="roadmap">
     <div>
-      <h3>Why these five?</h3>
-      <p>Java + LeetCode build the skill, English + Interview win the room, and SAP S/4HANA Finance / FICO runs alongside — the mix from your roadmap to an MNC backend role. There is deliberately no end date on this: if you go deeper than 90 days, the counter simply keeps going — Day 91, Day 120, Day 200.</p>
+      <h3>Why these habits?</h3>
+      <p>Java + LeetCode build the skill, English + Interview win the room, and SAP S/4HANA Finance / FICO runs alongside — the mix from your roadmap to an MNC backend role. Around them sit your daily-routine habits — eye and shoulder exercise, devotional, bath and eye wash, tongue twisters, new words, water, food, dental care — plus your project, final year project, internship, and learning one unknown thing every day. There is deliberately no end date on this: if you go deeper than 90 days, the counter simply keeps going — Day 91, Day 120, Day 200.</p>
     </div>
     <div class="roadmap-badge"><b id="badgeDay">Not started</b><span id="badgeSub">Day 1 = your start day · no end date</span></div>
   </section>
 
-  <footer>Built around your plan: Java phases, topic-matched LeetCode, daily American English speaking, daily interview practice, and a daily SAP lesson.</footer>
+  <footer>Built around your plan: Java phases, topic-matched LeetCode, daily English practice and fluency, daily interview practice, a daily SAP lesson — and your full daily routine, from eye exercise and devotional to project, final year project and internship.</footer>
 </div>
 
 <!-- FOCUS MODE -->
@@ -403,7 +403,7 @@
 <div class="modal-backdrop" id="deleteBackdrop" role="dialog" aria-modal="true" aria-label="Delete habit">
   <div class="modal">
     <h3>Delete this habit?</h3>
-    <p id="deleteText">This removes it from your list.</p>
+    <p id="deleteText">This removes it from your list for this session.</p>
     <div class="modal-actions">
       <button class="btn-cancel" id="cancelDelete">Keep it</button>
       <button class="btn-danger" id="confirmDeleteBtn">Yes, delete</button>
@@ -459,9 +459,25 @@ var habits = [
   { id:2, name:'LeetCode', short:'LC', color:1, desc:'Solve problems from today\u2019s Java topic only — Arrays day means Arrays problems, Stack day means Stack problems.', target:'2 problems', checks:{} },
   { id:3, name:'English', short:'En', color:2, desc:'American English speaking practice — speak out loud, record yourself, fix one phrase at a time.', target:'20 min speaking', checks:{} },
   { id:4, name:'Interview', short:'In', color:3, desc:'Interview practice like an MNC round — one HR answer + one technical answer, spoken, not just read.', target:'1 full session', checks:{} },
-  { id:5, name:'SAP', short:'SAP', color:4, desc:'SAP S/4HANA Finance & SAP FICO — today\u2019s SAP lesson from your roadmap appendix.', target:'45 min lesson', checks:{} }
+  { id:5, name:'SAP', short:'SAP', color:4, desc:'SAP S/4HANA Finance & SAP FICO — today\u2019s SAP lesson from your roadmap appendix.', target:'45 min lesson', checks:{} },
+  { id:6, name:'Eye Exercise', short:'Ey', color:5, desc:'Eye exercise — the 20-20-20 rule, palming and slow eye rolls to rest your screen-tired eyes.', target:'5 min', checks:{} },
+  { id:7, name:'Shoulder Exercise', short:'Sh', color:6, desc:'Shoulder exercise — rolls, shrugs and stretches to release study-desk tension.', target:'5 min', checks:{} },
+  { id:8, name:'Devotional', short:'De', color:0, desc:'Devotional time — prayer or devotional reading to start the day calm and focused.', target:'10 min', checks:{} },
+  { id:9, name:'English Practice', short:'EP', color:1, desc:'English practice — a daily practice session: read, write and speak a little English every day.', target:'15 min', checks:{} },
+  { id:10, name:'Bath and Eye Wash', short:'Ba', color:2, desc:'Bath and eye wash — your morning bath and a gentle eye wash to start the day fresh.', target:'Daily routine', checks:{} },
+  { id:11, name:'English Fluency', short:'EF', color:3, desc:'English fluency — speak continuously and think in English, without translating in your head first.', target:'15 min speaking', checks:{} },
+  { id:12, name:'Tongue Twister', short:'TT', color:4, desc:'Tongue twister practice — repeat tricky tongue twisters slowly, then faster, for clear speech.', target:'5 min', checks:{} },
+  { id:13, name:'New Words', short:'NW', color:5, desc:'New words — learn new English words and use each one in a sentence of your own.', target:'5 new words', checks:{} },
+  { id:14, name:'Water', short:'Wa', color:6, desc:'Water — drink water through the day; keep a bottle at your desk and finish it.', target:'8 glasses', checks:{} },
+  { id:15, name:'Food', short:'Fo', color:0, desc:'Food — eat your meals on time; no skipping breakfast.', target:'3 meals on time', checks:{} },
+  { id:16, name:'Mail and LinkedIn', short:'ML', color:1, desc:'Mail and LinkedIn — check your mail and LinkedIn: reply, apply, and connect.', target:'10 min', checks:{} },
+  { id:17, name:'Dental Care', short:'DC', color:2, desc:'Dental care — brush properly morning and night, and floss once.', target:'2x brush + floss', checks:{} },
+  { id:18, name:'Project', short:'Pr', color:3, desc:'Project work — build your project a little every day: code, test, and note what changed.', target:'45 min', checks:{} },
+  { id:19, name:'Final Year Project', short:'FY', color:4, desc:'Final year project — daily progress on your final year project: one small piece finished per day.', target:'45 min', checks:{} },
+  { id:20, name:'Internship', short:'Int', color:5, desc:'Internship — internship work and applications: apply, follow up, or finish today\u2019s internship task.', target:'30 min', checks:{} },
+  { id:21, name:'Unknown Things Learn', short:'Un', color:6, desc:'Learn unknown things — today\u2019s Daily New Thing: one new everyday topic, from how things work to places and space.', target:'10 min', checks:{} }
 ];
-var nextId = 6;
+var nextId = 22;
 var editingId = null;
 
 function $(id){ return document.getElementById(id); }
@@ -603,13 +619,15 @@ function render(){
   if(todayDay < 1){ $('ringPct').textContent = '—'; $('ringTitle').textContent = started ? ('Day 1 begins ' + fmtShort(START)) : 'Not started yet'; $('ringSub').textContent = started ? 'This ring wakes up on your Day 1 morning.' : 'Start your journey in the card below — the day you start becomes Day 1, and this ring tracks it.'; }
   else if(pct === 100){ $('ringTitle').textContent = 'All ' + total + ' done 🎉'; $('ringSub').textContent = 'Perfect — every habit for Day ' + todayDay + ' is complete.'; }
   else if(done > 0){ $('ringTitle').textContent = 'Nice — keep going'; $('ringSub').textContent = (total - done) + ' habit' + (total - done === 1 ? '' : 's') + ' left to close out Day ' + todayDay + '.'; }
-  else { $('ringTitle').textContent = 'Ready when you are'; $('ringSub').textContent = 'Tap ✓ Done on any habit — or tick it in Today\u2019s To-Do above — to start your Day ' + todayDay + ' streak.'; }
+  else { $('ringTitle').textContent = 'Ready when you are'; $('ringSub').textContent = 'Tap ✓ Done on any habit below to start your Day ' + todayDay + ' streak.'; }
   renderWeekStrip();
   renderTodos();
   bindCardButtons();
 }
 
-/* ---- Today's To-Do: the 5 habits + the day's study items, in one checklist ---- */
+/* ---- Today's To-Do: the day's study items only. Habits are listed ONCE,
+   in the habit list below — this card just counts them toward today's XP,
+   so no activity ever appears twice on the page. ---- */
 var extraTodos = [
   { id:'bite', label:'Extra Tech Bite', detail:'One small, interesting tech item for today — keep it light, just 10 minutes.', time:'10 min', done:false },
   { id:'revise', label:'Revise & write notes', detail:'Write 3 short lines: what you learned today in Java, LeetCode and SAP.', time:'5 min', done:false },
@@ -617,12 +635,8 @@ var extraTodos = [
 ];
 function renderTodos(){
   var list = $('todoList'); if(!list) return;
-  var html = '<div class="todo-group">Your 5 habits · +20 XP each</div>';
-  habits.forEach(function(h){
-    var done = todayDay >= 1 && isDone(h, todayDay);
-    var c = COLORS[h.color % COLORS.length];
-    html += '<button class="todo-item' + (done ? ' done' : '') + '" data-todo-habit="' + h.id + '"><span class="todo-check" style="border-color:' + c.solid + '">✓</span><span><span class="todo-label">' + escapeHtml(h.name) + '</span><span class="todo-detail">' + escapeHtml(h.desc) + '</span><span class="todo-xp-chip">+20 XP when done</span></span><span class="todo-time">' + escapeHtml(h.target) + '</span></button>';
-  });
+  var habitsDoneNow = todayDay >= 1 ? doneTodayCount() : 0;
+  var html = '<div class="todo-summary">Your habits appear <strong>once</strong> — in the habit list below. Tick them there (or in Focus Mode) and they count toward today\u2019s XP automatically: <strong>' + habitsDoneNow + ' of ' + habits.length + ' habits done · +20 XP each</strong></div>';
   html += '<div class="todo-group">Today\u2019s study items · +10 XP each</div>';
   extraTodos.forEach(function(t){
     html += '<button class="todo-item' + (t.done ? ' done' : '') + '" data-todo-extra="' + t.id + '"><span class="todo-check">✓</span><span><span class="todo-label">' + escapeHtml(t.label) + '</span><span class="todo-detail">' + escapeHtml(t.detail) + '</span><span class="todo-xp-chip">+10 XP when done</span></span><span class="todo-time">' + escapeHtml(t.time) + '</span></button>';
@@ -643,16 +657,6 @@ function renderTodos(){
   else if(pct >= 50){ $('todoProgressLabel').innerHTML = '<strong>' + pct + '% done — halfway there 💪</strong> Momentum is on your side, keep going.'; $('todoFoot').textContent = ''; }
   else if(doneCount > 0){ $('todoProgressLabel').innerHTML = '<strong>' + pct + '% done</strong> — ' + (total - doneCount) + ' task' + (total - doneCount === 1 ? '' : 's') + ' left for today. One task at a time.'; $('todoFoot').textContent = ''; }
   else { $('todoProgressLabel').innerHTML = '<strong>Let\u2019s start</strong> — tap the first task when you\u2019re ready and earn your first XP.'; $('todoFoot').textContent = ''; }
-  list.querySelectorAll('[data-todo-habit]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      if(!requireStarted()) return;
-      var h = habits.find(function(x){ return x.id === +btn.getAttribute('data-todo-habit'); });
-      if(!h) return;
-      if(isDone(h, todayDay)){ delete h.checks[todayDay]; toast(h.name + ' unchecked for Day ' + todayDay); }
-      else { h.checks[todayDay] = true; toast('✓ ' + h.name + ' done — Day ' + todayDay + ' counted!'); }
-      render(); renderFocusDots();
-    });
-  });
   list.querySelectorAll('[data-todo-extra]').forEach(function(btn){
     btn.addEventListener('click', function(){
       if(!requireStarted()) return;
@@ -663,7 +667,6 @@ function renderTodos(){
       renderTodos();
     });
   });
-  persistIfChanged();
 }
 
 function bindCardButtons(){
@@ -710,7 +713,7 @@ function bindCardButtons(){
       var id = +btn.getAttribute('data-del');
       var h = habits.find(function(x){ return x.id === id; });
       pendingDeleteId = id;
-      $('deleteText').textContent = '\u201C' + h.name + '\u201D will be removed from your list.';
+      $('deleteText').textContent = '\u201C' + h.name + '\u201D will be removed from your list for this session.';
       $('deleteBackdrop').classList.add('open');
     });
   });
@@ -881,109 +884,7 @@ function startJourney(d){
   });
 })();
 
-/* ---- GitHub storage: your data lives in data.json in your GitHub repo ----
-   On load:  GET  /api/data  — the Vercel function reads data.json from GitHub.
-   On change: POST /api/data — the function writes data.json back to GitHub.
-   So habits you add, habits you delete, your Day 1 and every tick are
-   stored in GitHub and survive closing the browser, on any device.
-   If the backend is not reachable yet (not deployed, or token missing),
-   the tracker falls back to this browser's localStorage so nothing is
-   lost on this device — the status line under the start card always
-   says where your data is being saved right now. */
-var storageReady = false;
-var lastSavedJSON = '';
-var saveTimer = null;
-var LS_KEY = 'habitTrackerGHv2';
-
-function setSaveStatus(msg){ var el = $('saveStatus'); if(el) el.textContent = msg; }
-function serializeState(){
-  var doneIds = [];
-  extraTodos.forEach(function(t){ if(t.done) doneIds.push(t.id); });
-  return {
-    version: 2,
-    startDate: (started && START) ? toISODate(START) : null,
-    habits: habits,
-    nextId: nextId,
-    extras: { day: todayDay, done: doneIds },
-    updatedAt: new Date().toISOString()
-  };
-}
-function stateJSON(){ var s = serializeState(); delete s.updatedAt; return JSON.stringify(s); }
-function applyState(s){
-  if(!s || typeof s !== 'object') return false;
-  if(Array.isArray(s.habits) && s.habits.length){
-    habits = s.habits.map(function(h){
-      return { id: h.id, name: h.name, short: h.short || String(h.name || '').slice(0, 2), color: h.color || 0, desc: h.desc || '', target: h.target || 'Daily', checks: h.checks || {} };
-    });
-  }
-  var maxId = 0; habits.forEach(function(h){ if(h.id > maxId) maxId = h.id; });
-  nextId = (typeof s.nextId === 'number' && s.nextId > maxId) ? s.nextId : maxId + 1;
-  if(typeof s.startDate === 'string' && s.startDate){
-    var p = s.startDate.split('-');
-    START = new Date(+p[0], +p[1] - 1, +p[2]); START.setHours(0, 0, 0, 0);
-    started = true;
-    refreshTodayDay();
-    viewWeek = todayDay >= 1 ? weekOfDay(todayDay) : 1;
-  }
-  if(s.extras && s.extras.day === todayDay && Array.isArray(s.extras.done)){
-    extraTodos.forEach(function(t){ t.done = s.extras.done.indexOf(t.id) >= 0; });
-  }
-  return true;
-}
-function persistIfChanged(){
-  if(!storageReady) return;
-  if(stateJSON() === lastSavedJSON) return;
-  if(saveTimer) clearTimeout(saveTimer);
-  setSaveStatus('💾 Saving…');
-  saveTimer = setTimeout(saveNow, 500);
-}
-function saveNow(){
-  var payload = serializeState();
-  var json = JSON.stringify(payload);
-  var sentJSON = stateJSON();
-  try { localStorage.setItem(LS_KEY, json); } catch(e){}
-  fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json })
-    .then(function(r){
-      return r.json().catch(function(){ return null; }).then(function(j){ return { ok: r.ok, j: j }; });
-    })
-    .then(function(res){
-      if(res.ok){
-        lastSavedJSON = sentJSON;
-        setSaveStatus('☁️ Saved to GitHub ✓ — safe to close the browser, everything is stored');
-      } else {
-        setSaveStatus('💾 Saved in this browser only — GitHub backend said: ' + ((res.j && res.j.error) || 'unknown error'));
-      }
-      persistIfChanged();
-    })
-    .catch(function(){
-      setSaveStatus('💾 Saved in this browser only — GitHub backend not reachable yet');
-    });
-}
-function loadStored(){
-  fetch('/api/data', { method: 'GET' })
-    .then(function(r){ if(!r.ok) throw new Error('backend ' + r.status); return r.json(); })
-    .then(function(s){
-      if(s && Array.isArray(s.habits)){
-        applyState(s);
-        lastSavedJSON = stateJSON();
-        storageReady = true;
-        render(); renderFocusDots();
-        setSaveStatus('☁️ Loaded from GitHub ✓ — every change saves back to GitHub automatically');
-      } else { throw new Error('empty state'); }
-    })
-    .catch(function(){
-      var raw = null;
-      try { raw = localStorage.getItem(LS_KEY); } catch(e){}
-      if(raw){ try { applyState(JSON.parse(raw)); } catch(e){} }
-      lastSavedJSON = stateJSON();
-      storageReady = true;
-      render(); renderFocusDots();
-      setSaveStatus('💾 Browser-only mode — GitHub backend not connected yet, so changes save in this browser only');
-    });
-}
-
 render();
-loadStored();
 </script>
 </body>
 </html>

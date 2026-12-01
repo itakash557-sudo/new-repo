@@ -14,18 +14,21 @@
 // the same origin. See README.md.
 //
 // Data shape (see README.md for full docs):
-//   { version: 1, startDate: "2026-11-19", habits: [...], updatedAt: "..." }
-//   habit: { id, name, desc, target, color, checks: { "<dayNumber>": true } }
+//   { version: 2, startDate: "2026-11-23" | null, habits: [...],
+//     nextId: 6, extras: { day: 5, done: ["bite"] }, updatedAt: "..." }
+//   habit: { id, name, short, color, desc, target, checks: { "<dayNumber>": true } }
+//   startDate is null until the user picks their Day 1 in the tracker.
 
 const DEFAULT_BRANCH = "main";
 const DEFAULT_PATH = "data.json";
-const START_DATE = "2026-11-19";
 
 function defaultState() {
   return {
-    version: 1,
-    startDate: START_DATE,
+    version: 2,
+    startDate: null,
     habits: [],
+    nextId: 6,
+    extras: { day: 0, done: [] },
     updatedAt: new Date().toISOString(),
   };
 }
@@ -206,9 +209,14 @@ module.exports = async function handler(req, res) {
       }
 
       const state = {
-        version: 1,
-        startDate: typeof body.startDate === "string" ? body.startDate : START_DATE,
+        version: 2,
+        startDate: typeof body.startDate === "string" ? body.startDate : null,
         habits: body.habits,
+        nextId: typeof body.nextId === "number" ? body.nextId : 6,
+        extras:
+          body.extras && typeof body.extras === "object"
+            ? body.extras
+            : { day: 0, done: [] },
         updatedAt: new Date().toISOString(),
       };
       const base64 = Buffer.from(JSON.stringify(state, null, 2), "utf8").toString("base64");
@@ -248,7 +256,7 @@ module.exports = async function handler(req, res) {
           code: "GITHUB_AUTH_FAILED",
           error:
             "GitHub authentication failed. Check the token and its Contents read/write permission for this repo.",
-        });
+          });
         return;
       }
       if (!r.ok) {
